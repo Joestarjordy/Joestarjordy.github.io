@@ -16,7 +16,7 @@ src/components/Intro.tsx  "PORTFOLIO" 3D curtain intro gate
 src/components/Scene.tsx  R3F canvas (hero mesh, instanced particles, satellites, scroll camera rig)
 src/data/portfolio.ts     single source of truth for all copy/data (profile, skills, education, experience, projects, thesis)
 src/index.css             Tailwind v4 @theme tokens, glass utility, custom scrollbar, film grain
-public/                   favicon.svg, jordy.jpg, CV_Jordy_Cahya_Buana.pdf, thesis_cover.jpg
+public/                   favicon.svg, jordy.jpg, CV_Jordy_Cahya_Buana_EN.pdf, CV_Jordy_Cahya_Buana_ID.pdf, thesis_cover.jpg
 ```
 - Put all new copy or data in `src/data/portfolio.ts`, never inline in JSX.
 - Keep `navItems` in `src/App.tsx` as the single source for both the desktop pill nav and the mobile hamburger menu.

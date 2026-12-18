@@ -1,4 +1,6 @@
 // Content sourced from the owner's existing portfolio (my-portofolio).
+export type ResumeLang = 'en' | 'id'
+
 export const profile = {
   name: 'Jordy Cahya Buana',
   role: 'Creative Web Developer',
@@ -8,7 +10,19 @@ export const profile = {
   location: 'Malang, Indonesia',
   email: 'buana779@gmail.com',
   photo: import.meta.env.BASE_URL + 'jordy.jpg',
-  resume: import.meta.env.BASE_URL + 'CV_Jordy_Cahya_Buana.pdf',
+  resume: import.meta.env.BASE_URL + 'CV_Jordy_Cahya_Buana_EN.pdf',
+  resumes: {
+    en: {
+      label: 'English',
+      fileName: 'CV_Jordy_Cahya_Buana_EN.pdf',
+      url: import.meta.env.BASE_URL + 'CV_Jordy_Cahya_Buana_EN.pdf',
+    },
+    id: {
+      label: 'Bahasa',
+      fileName: 'CV_Jordy_Cahya_Buana_ID.pdf',
+      url: import.meta.env.BASE_URL + 'CV_Jordy_Cahya_Buana_ID.pdf',
+    },
+  } satisfies Record<ResumeLang, { label: string; fileName: string; url: string }>,
   aboutTitle: 'Fusing Design with Technical Precision',
   about: [
     'I am a motivated Informatics Engineering graduate from Brawijaya University, specializing in Front-End Development. As a dedicated vibe coder, I thrive on bridging the gap between design and functionality — combining intuitive AI-assisted workflows and modern tech to build scalable, responsive web applications. My expertise spans the JavaScript ecosystem, including React, Next.js, and advanced CSS frameworks.',

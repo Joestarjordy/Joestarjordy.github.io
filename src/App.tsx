@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, type Variants } from 'framer-motion'
-import { ArrowUpRight, BookOpen, Download, ExternalLink, Mail, MapPin, Code2, GraduationCap, Menu, X, Smartphone, Globe, FlaskConical, Layers, Wrench, Play, Bot, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Download, ExternalLink, Mail, MapPin, Code2, GraduationCap, Menu, X, Smartphone, Globe, FlaskConical, Layers, Wrench, Play, Bot, Loader2, CheckCircle2, AlertCircle, Languages } from 'lucide-react'
 import Scene from './components/Scene'
 import { cn } from './lib/cn'
 import { submitContactMessage } from './lib/supabase'
 import {
-  profile, skills, stats, projects, experience, education, thesis, categories, type Category,
+  profile, skills, stats, projects, experience, education, thesis, categories, type Category, type ResumeLang,
 } from './data/portfolio'
 
 const fadeUp: Variants = {
@@ -134,6 +134,8 @@ export default function App() {
   const [filter, setFilter] = useState<'all' | Category>('all')
   const [menuOpen, setMenuOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
+  const [resumeLang, setResumeLang] = useState<ResumeLang>('en')
+  const activeResume = profile.resumes[resumeLang]
   const resumeRef = useRef(false)
   resumeRef.current = resumeOpen
   const navItems = ['about', 'education', 'experience', 'skills', 'work', 'contact']
@@ -631,24 +633,33 @@ export default function App() {
               onClick={(e) => e.stopPropagation()}
               className="glass flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-panel shadow-2xl"
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 md:px-6">
-                <div className="flex items-center gap-2.5 font-mono text-xs md:text-sm">
-                  <span className="h-2.5 w-2.5 rounded-full bg-acid" />
-                  <span className="truncate text-bone">CV_Jordy_Cahya_Buana.pdf</span>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 md:px-6 md:py-4">
+                <div className="flex min-w-0 items-center gap-2.5 font-mono text-xs md:text-sm">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-acid" />
+                  <span className="truncate text-bone">{activeResume.fileName}</span>
                 </div>
-                <div className="flex items-center gap-2 font-mono text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                   <a
-                    href={profile.resume}
-                    download="CV_Jordy_Cahya_Buana.pdf"
-                    className="flex items-center gap-1.5 rounded-full bg-acid px-3.5 py-1.5 font-medium text-black transition-transform hover:scale-105"
+                    href={activeResume.url}
+                    download={activeResume.fileName}
+                    className="flex items-center gap-1.5 rounded-full bg-acid px-3.5 py-1.5 font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid"
                   >
                     <Download size={14} /> Download
                   </a>
                   <button
                     type="button"
+                    aria-label={`Switch resume language (currently ${activeResume.label})`}
+                    title="Switch between English and Bahasa"
+                    onClick={() => setResumeLang((l) => (l === 'en' ? 'id' : 'en'))}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-ice/40 bg-ice/10 px-3.5 py-1.5 font-medium text-ice transition-colors hover:border-ice hover:bg-ice hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice"
+                  >
+                    <Languages size={14} /> {activeResume.label}
+                  </button>
+                  <button
+                    type="button"
                     aria-label="Close resume popup"
                     onClick={() => setResumeOpen(false)}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-bone transition-colors hover:border-acid hover:text-acid"
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-bone transition-colors hover:border-acid hover:text-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid"
                   >
                     <X size={14} /> Close
                   </button>
@@ -656,8 +667,9 @@ export default function App() {
               </div>
               <div className="relative flex-1 bg-[#14171d]">
                 <iframe
-                  src={`${profile.resume}#view=FitH`}
-                  title={`${profile.name} Resume`}
+                  key={resumeLang}
+                  src={`${activeResume.url}#view=FitH`}
+                  title={`${profile.name} Resume (${activeResume.label})`}
                   className="h-full w-full border-0"
                 />
               </div>
