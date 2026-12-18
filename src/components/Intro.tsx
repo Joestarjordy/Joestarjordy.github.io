@@ -76,7 +76,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
       tabIndex={0}
       aria-label="Enter portfolio"
       onClick={go}
-      className={`fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden text-white select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
+      className={`fixed inset-0 z-50 flex h-dvh w-full cursor-pointer flex-col items-center justify-center overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-white select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
     >
       {/* two curtains: vertical split (left/right) on mobile, horizontal split (top/bottom) on desktop */}
       <motion.div

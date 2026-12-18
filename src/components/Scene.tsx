@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { AdaptiveDpr, Float, MeshDistortMaterial } from '@react-three/drei'
 import * as THREE from 'three'
 
@@ -45,6 +45,8 @@ function Particles({ count = 420 }: { count?: number }) {
 function Hero() {
   const core = useRef<THREE.Mesh>(null!)
   const shell = useRef<THREE.Mesh>(null!)
+  const { size } = useThree()
+  const compact = size.width < 768
   useFrame(({ clock, pointer }, dt) => {
     const safeDt = Math.min(dt, 0.1)
     const t = clock.elapsedTime
@@ -56,7 +58,7 @@ function Hero() {
     shell.current.rotation.y += safeDt * 0.15
   })
   return (
-    <group position={[2.2, 0, 0]}>
+    <group position={compact ? [0.4, 0.3, -1.6] : [2.2, 0, 0]} scale={compact ? 0.78 : 1}>
       <mesh ref={core}>
         <icosahedronGeometry args={[1.6, 10]} />
         <MeshDistortMaterial color="#12161f" emissive="#070a0e" metalness={0.85} roughness={0.2} distort={0.35} speed={1.8} />
@@ -70,22 +72,25 @@ function Hero() {
 }
 
 function Satellites() {
+  const { size } = useThree()
+  const compact = size.width < 768
+  const scale = compact ? 0.68 : 1
   return (
     <>
       <Float speed={2} rotationIntensity={1.5} floatIntensity={2}>
-        <mesh position={[-4, -11, -2]}>
+        <mesh position={compact ? [-1.5, -11, -2.5] : [-4, -11, -2]} scale={scale}>
           <torusKnotGeometry args={[1, 0.3, 80, 14]} />
           <meshStandardMaterial color="#5ee7ff" metalness={0.75} roughness={0.25} />
         </mesh>
       </Float>
       <Float speed={1.5} rotationIntensity={2} floatIntensity={2}>
-        <mesh position={[4.5, -24, -3]}>
+        <mesh position={compact ? [1.6, -24, -3] : [4.5, -24, -3]} scale={scale}>
           <boxGeometry args={[2, 2, 2]} />
           <meshStandardMaterial color="#ff6b9d" metalness={0.7} roughness={0.3} />
         </mesh>
       </Float>
       <Float speed={2.5} rotationIntensity={1} floatIntensity={3}>
-        <mesh position={[-4, -38, -2]}>
+        <mesh position={compact ? [-1.5, -38, -2.5] : [-4, -38, -2]} scale={scale}>
           <torusGeometry args={[1.4, 0.45, 18, 40]} />
           <meshStandardMaterial color="#c6ff3d" metalness={0.75} roughness={0.25} />
         </mesh>
@@ -108,7 +113,7 @@ function Rig({ scroll }: Props) {
 
 export default function Scene({ scroll }: Props) {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0">
+    <div className="pointer-events-none fixed inset-0 z-0 h-dvh w-full">
       <Canvas
         dpr={[1, 1.25]}
         camera={{ position: [0, 0, 9], fov: 50 }}

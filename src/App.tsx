@@ -75,6 +75,7 @@ function ProjectCard({ p }: { p: Project }) {
       <div
         ref={ref}
         onMouseMove={(e) => {
+          if (!window.matchMedia('(hover: hover)').matches) return
           const el = ref.current
           if (!el) return
           const r = el.getBoundingClientRect()
@@ -86,7 +87,7 @@ function ProjectCard({ p }: { p: Project }) {
           if (ref.current) ref.current.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)'
         }}
         style={{ transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)', transition: 'transform .15s ease-out' }}
-        className="glass group relative flex h-full flex-col overflow-hidden rounded-2xl p-6 will-change-transform"
+        className="glass group relative flex h-full flex-col overflow-hidden rounded-2xl p-5 will-change-transform sm:p-6"
       >
         <div
           className="pointer-events-none absolute -top-20 -right-20 h-52 w-52 rounded-full opacity-35 transition-opacity group-hover:opacity-75"
@@ -269,27 +270,28 @@ export default function App() {
       setFormFeedback(err instanceof Error ? err.message : 'Failed to send message. Please try again.')
     }
   }
-  const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-4 py-3 font-mono text-sm outline-none transition-colors focus:border-acid'
+  // Keep 16px (text-base) on mobile to prevent iOS Safari auto-zoom on input focus.
+  const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-4 py-3 font-mono text-base outline-none transition-colors focus:border-acid sm:text-sm'
 
   return (
     <>
       <Scene scroll={scroll} />
 
-      <header className="fixed top-0 inset-x-0 z-50 flex items-center justify-between bg-gradient-to-b from-ink/90 to-transparent px-6 py-5 md:px-12">
-        <a href="#top" className="font-display text-lg font-extrabold tracking-tight">
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between bg-gradient-to-b from-ink/95 via-ink/75 to-transparent pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-4 pl-[max(1rem,env(safe-area-inset-left))] sm:px-6 md:px-12 md:py-5">
+        <a href="#top" className="font-display shrink-0 text-lg font-extrabold tracking-tight">
           JCB<span className="text-acid">.</span>
         </a>
-        <nav className="glass-nav hidden gap-8 rounded-full px-6 py-2 font-mono text-xs md:flex">
+        <nav className="glass-nav hidden gap-6 rounded-full px-6 py-2 font-mono text-xs md:flex lg:gap-8">
           {navItems.map((s) => (
             <a key={s} href={`#${s}`} className="uppercase tracking-widest transition-colors hover:text-acid">{s}</a>
           ))}
         </nav>
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <a
             href="https://joestarjordy.github.io/Wordbound/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full border border-acid/40 bg-acid/15 px-3 py-2 font-mono text-xs font-semibold text-acid transition-all hover:scale-105 hover:border-acid hover:bg-acid hover:text-black"
+            className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-acid/40 bg-acid/15 px-3 py-1.5 font-mono text-xs font-semibold text-acid transition-all hover:scale-105 hover:border-acid hover:bg-acid hover:text-black"
           >
             <Play size={11} className="fill-current" />
             <span>Play<span className="hidden sm:inline"> Wordbound</span></span>
@@ -297,7 +299,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setResumeOpen(true)}
-            className="cursor-pointer rounded-full bg-acid px-4 py-2 font-mono text-xs font-medium text-black transition-transform hover:scale-105"
+            className="min-h-[38px] cursor-pointer rounded-full bg-acid px-3.5 py-1.5 font-mono text-xs font-medium text-black transition-transform hover:scale-105 sm:px-4 sm:py-2"
           >
             Resume
           </button>
@@ -306,7 +308,7 @@ export default function App() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="glass-nav flex h-9 w-9 items-center justify-center rounded-full md:hidden"
+            className="glass-nav flex h-10 w-10 items-center justify-center rounded-full md:hidden"
           >
             {menuOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -318,13 +320,15 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }}
-              className="glass-nav absolute top-full right-6 left-6 flex flex-col rounded-2xl p-3 font-mono text-sm md:hidden"
+              className="glass-nav absolute top-full right-4 left-4 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl p-2.5 font-mono text-sm sm:right-6 sm:left-6 md:hidden"
             >
-              {navItems.map((s) => (
-                <a key={s} href={`#${s}`} onClick={() => setMenuOpen(false)} className="rounded-lg px-4 py-3 tracking-widest uppercase hover:bg-white/5 hover:text-acid">
-                  {s}
-                </a>
-              ))}
+              <div className="flex flex-col">
+                {navItems.map((s) => (
+                  <a key={s} href={`#${s}`} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 tracking-widest uppercase active:bg-white/10 hover:bg-white/5 hover:text-acid">
+                    {s}
+                  </a>
+                ))}
+              </div>
             </motion.nav>
           )}
         </AnimatePresence>
@@ -332,28 +336,28 @@ export default function App() {
 
       <main className="relative z-10">
         {/* HERO */}
-        <section id="top" className="flex min-h-screen flex-col justify-center px-6 pt-28 pb-12 md:px-12">
+        <section id="top" className="flex min-h-[100svh] flex-col justify-center px-4 pt-24 pb-12 sm:px-6 md:px-12 md:pt-28">
           <motion.div variants={stagger} initial="hidden" animate="show" className="max-w-3xl">
-            <motion.p variants={fadeUp} className="font-mono text-sm text-acid">
+            <motion.p variants={fadeUp} className="font-mono text-xs text-acid sm:text-sm">
               &gt; STATUS: ONLINE — open for projects
             </motion.p>
-            <motion.h1 variants={fadeUp} className="font-display mt-4 text-[clamp(2.75rem,min(10vw,15vh),8.5rem)] leading-[0.9] font-extrabold tracking-tighter uppercase">
+            <motion.h1 variants={fadeUp} className="font-display mt-4 text-[clamp(2.35rem,min(11.5vw,14svh),8.5rem)] leading-[0.9] font-extrabold tracking-tighter uppercase">
               Jordy<br /><span className="outline-text">Cahya</span><br />Buana
             </motion.h1>
-            <motion.p variants={fadeUp} className="mt-6 h-8 font-mono text-xl text-ice">
+            <motion.p variants={fadeUp} className="mt-5 min-h-8 font-mono text-base text-ice sm:mt-6 sm:text-xl">
               {role}<span className="animate-pulse">▍</span>
             </motion.p>
-            <motion.p variants={fadeUp} className="mt-4 max-w-md text-lg text-bone/70">{profile.tagline}</motion.p>
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-4">
-              <a href="#work" className="rounded-full bg-bone px-6 py-3 font-mono text-sm text-black transition-colors hover:bg-acid">Explore Projects ↓</a>
-              <a href="#contact" className="glass rounded-full px-6 py-3 font-mono text-sm transition-colors hover:border-acid">Let's Talk</a>
+            <motion.p variants={fadeUp} className="mt-3 max-w-md text-base text-bone/70 sm:mt-4 sm:text-lg">{profile.tagline}</motion.p>
+            <motion.div variants={fadeUp} className="mt-7 flex flex-wrap gap-3 sm:mt-8 sm:gap-4">
+              <a href="#work" className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-bone px-5 py-3 font-mono text-xs text-black transition-colors hover:bg-acid sm:px-6 sm:text-sm">Explore Projects ↓</a>
+              <a href="#contact" className="glass inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-3 font-mono text-xs transition-colors hover:border-acid sm:px-6 sm:text-sm">Let's Talk</a>
             </motion.div>
           </motion.div>
         </section>
 
         {/* MARQUEE */}
-        <div className="overflow-hidden border-y border-white/10 bg-ink/85 py-4">
-          <div className="marquee flex w-max gap-10 font-display text-2xl font-bold whitespace-nowrap uppercase">
+        <div className="overflow-hidden border-y border-white/10 bg-ink/85 py-3.5 sm:py-4">
+          <div className="marquee flex w-max gap-8 font-display text-lg font-bold whitespace-nowrap uppercase sm:gap-10 sm:text-2xl">
             {[...skills, ...skills, ...skills].map((s, i) => (
               <span key={i} className={i % 2 ? 'outline-text' : ''}>{s} <span className="text-acid">✦</span></span>
             ))}
@@ -361,17 +365,17 @@ export default function App() {
         </div>
 
         {/* ABOUT */}
-        <section id="about" className="flex min-h-screen items-center px-6 py-24 md:px-12">
-          <Reveal className="glass grid max-w-4xl gap-8 rounded-3xl p-8 md:ml-auto md:grid-cols-[200px_1fr] md:p-12">
-            <motion.div variants={fadeUp} className="mx-auto w-44 md:w-full">
+        <section id="about" className="flex min-h-[100svh] items-center px-4 py-16 sm:px-6 sm:py-24 md:px-12">
+          <Reveal className="glass grid w-full max-w-4xl gap-6 rounded-3xl p-5 sm:gap-8 sm:p-8 md:ml-auto md:grid-cols-[200px_1fr] md:p-12">
+            <motion.div variants={fadeUp} className="mx-auto w-36 sm:w-44 md:w-full">
               <img src={profile.photo} alt={profile.name} loading="lazy" className="aspect-[3/4] w-full rounded-2xl border border-white/15 object-cover" />
-              <p className="mt-3 flex items-center gap-1.5 font-mono text-xs text-bone/60"><MapPin size={13} /> {profile.location}</p>
+              <p className="mt-3 flex items-center justify-center gap-1.5 font-mono text-xs text-bone/60 md:justify-start"><MapPin size={13} /> {profile.location}</p>
             </motion.div>
             <div className="min-w-0">
-              <motion.p variants={fadeUp} className="font-mono text-sm text-acid">/ about — {profile.role}</motion.p>
-              <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold md:text-4xl">{profile.aboutTitle}</motion.h2>
+              <motion.p variants={fadeUp} className="font-mono text-xs text-acid sm:text-sm">/ about — {profile.role}</motion.p>
+              <motion.h2 variants={fadeUp} className="font-display mt-3 text-2xl font-bold sm:text-3xl md:text-4xl">{profile.aboutTitle}</motion.h2>
               {profile.about.map((t) => (
-                <motion.p key={t} variants={fadeUp} className="mt-4 text-bone/75">{t}</motion.p>
+                <motion.p key={t} variants={fadeUp} className="mt-4 text-sm leading-relaxed text-bone/75 sm:text-base">{t}</motion.p>
               ))}
               <motion.div variants={fadeUp} className="mt-6 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 sm:grid-cols-3">
                 {stats.map((s) => (
@@ -381,16 +385,16 @@ export default function App() {
                   </div>
                 ))}
               </motion.div>
-              <motion.div variants={fadeUp} className="mt-6 flex flex-wrap gap-3 font-mono text-xs">
+              <motion.div variants={fadeUp} className="mt-6 flex flex-wrap gap-2.5 font-mono text-xs sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setResumeOpen(true)}
-                  className="flex cursor-pointer items-center gap-2 rounded-full bg-acid px-4 py-2 text-black transition-transform hover:scale-105"
+                  className="flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full bg-acid px-4 py-2 text-black transition-transform hover:scale-105"
                 >
                   <Download size={14} /> My Resume
                 </button>
                 {profile.socials.map((s) => (
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-4 py-2 hover:border-acid hover:text-acid">{s.label} ↗</a>
+                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[38px] items-center rounded-full border border-white/20 px-4 py-2 hover:border-acid hover:text-acid">{s.label} ↗</a>
                 ))}
               </motion.div>
             </div>
@@ -398,24 +402,24 @@ export default function App() {
         </section>
 
         {/* EDUCATION */}
-        <section id="education" className="px-6 py-24 md:px-12">
+        <section id="education" className="px-4 py-16 sm:px-6 sm:py-24 md:px-12">
           <Reveal>
-            <motion.p variants={fadeUp} className="font-mono text-sm text-ice">/ education</motion.p>
-            <motion.h2 variants={fadeUp} className="font-display mt-3 text-4xl font-bold md:text-6xl">Where it all started.</motion.h2>
+            <motion.p variants={fadeUp} className="font-mono text-xs text-ice sm:text-sm">/ education</motion.p>
+            <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-6xl">Where it all started.</motion.h2>
 
-            <motion.div variants={fadeUp} className="glass relative mt-8 overflow-hidden rounded-3xl p-8 md:p-10">
-              <GraduationCap aria-hidden size={200} className="pointer-events-none absolute -top-8 -right-8 text-acid/10" />
+            <motion.div variants={fadeUp} className="glass relative mt-6 overflow-hidden rounded-3xl p-5 sm:mt-8 sm:p-8 md:p-10">
+              <GraduationCap aria-hidden className="pointer-events-none absolute -top-6 -right-6 h-32 w-32 text-acid/10 sm:-top-8 sm:-right-8 sm:h-48 sm:w-48" />
               <div className="font-mono text-xs text-acid">{education.date}</div>
-              <h3 className="font-display mt-2 text-2xl font-bold md:text-4xl">{education.school}</h3>
-              <div className="mt-1 font-mono text-sm text-ice">{education.faculty}</div>
-              <div className="mt-1 text-bone/80">{education.degree}</div>
-              <p className="mt-4 max-w-2xl text-sm text-bone/70">{education.summary}</p>
-              <div className="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+              <h3 className="font-display mt-2 text-2xl font-bold sm:text-3xl md:text-4xl">{education.school}</h3>
+              <div className="mt-1 font-mono text-xs text-ice sm:text-sm">{education.faculty}</div>
+              <div className="mt-1 text-sm text-bone/80 sm:text-base">{education.degree}</div>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-bone/70">{education.summary}</p>
+              <div className="mt-5 flex flex-wrap gap-2 font-mono text-[11px] sm:mt-6 sm:text-xs">
                 {education.highlights.map((h) => (
-                  <span key={h} className="rounded-full border border-white/20 px-4 py-2 hover:border-acid hover:text-acid">{h}</span>
+                  <span key={h} className="rounded-full border border-white/20 px-3 py-1.5 hover:border-acid hover:text-acid sm:px-4 sm:py-2">{h}</span>
                 ))}
               </div>
-              <div className="mt-8 grid grid-cols-2 gap-6 border-t border-white/10 pt-6 md:grid-cols-4">
+              <div className="mt-7 grid grid-cols-2 gap-5 border-t border-white/10 pt-6 sm:mt-8 sm:gap-6 md:grid-cols-4">
                 {[
                   { to: 6, suffix: '', label: 'Years at FILKOM' },
                   { to: projects.length, suffix: '+', label: 'Projects built' },
@@ -423,7 +427,7 @@ export default function App() {
                   { to: education.focus.length, suffix: '', label: 'Focus areas' },
                 ].map((s) => (
                   <div key={s.label}>
-                    <div className="font-display text-4xl font-extrabold text-acid"><CountUp to={s.to} suffix={s.suffix} /></div>
+                    <div className="font-display text-3xl font-extrabold text-acid sm:text-4xl"><CountUp to={s.to} suffix={s.suffix} /></div>
                     <div className="font-mono text-[11px] text-bone/60">{s.label}</div>
                   </div>
                 ))}
@@ -432,14 +436,14 @@ export default function App() {
             </motion.div>
           </Reveal>
 
-          <Reveal className="mt-16">
-            <motion.p variants={fadeUp} className="font-mono text-sm text-acid">/ the journey</motion.p>
+          <Reveal className="mt-12 sm:mt-16">
+            <motion.p variants={fadeUp} className="font-mono text-xs text-acid sm:text-sm">/ the journey</motion.p>
             <div className="relative mt-6 grid gap-6 md:grid-cols-4">
               <div aria-hidden className="absolute top-4 right-0 left-0 hidden h-px bg-gradient-to-r from-acid via-ice to-transparent md:block" />
               {education.milestones.map((m) => (
                 <motion.div key={m.year} variants={fadeUp} className="relative md:pt-10">
                   <span className="absolute top-2.5 hidden h-3 w-3 rounded-full bg-acid shadow-[0_0_14px_var(--color-acid)] md:block" />
-                  <div className="font-display text-3xl font-extrabold"><span className="outline-text">{m.year}</span></div>
+                  <div className="font-display text-2xl font-extrabold sm:text-3xl"><span className="outline-text">{m.year}</span></div>
                   <h4 className="font-display mt-1 text-lg font-bold">{m.title}</h4>
                   <p className="mt-1 text-sm text-bone/70">{m.desc}</p>
                 </motion.div>
@@ -447,9 +451,9 @@ export default function App() {
             </div>
           </Reveal>
 
-          <Reveal className="mt-16">
-            <motion.p variants={fadeUp} className="font-mono text-sm text-ice">/ what I focused on</motion.p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <Reveal className="mt-12 sm:mt-16">
+            <motion.p variants={fadeUp} className="font-mono text-xs text-ice sm:text-sm">/ what I focused on</motion.p>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
               {education.focus.map((f) => {
                 const Icon = focusIcons[f.icon as keyof typeof focusIcons]
                 return (
@@ -458,7 +462,7 @@ export default function App() {
                     variants={fadeUp}
                     whileHover={{ y: -8, rotateX: 4, rotateY: -4 }}
                     style={{ transformPerspective: 800 }}
-                    className="glass group rounded-2xl p-6 transition-colors hover:border-acid"
+                    className="glass group rounded-2xl p-5 transition-colors hover:border-acid sm:p-6"
                   >
                     <Icon size={28} className="text-acid transition-transform group-hover:scale-110" />
                     <h4 className="font-display mt-4 text-lg font-bold">{f.title}</h4>
@@ -472,19 +476,21 @@ export default function App() {
             </div>
           </Reveal>
         </section>
-        {/* EXPERIENCE + THESIS */}        <section id="experience" className="px-6 py-24 md:px-12">
+
+        {/* EXPERIENCE + THESIS */}
+        <section id="experience" className="px-4 py-16 sm:px-6 sm:py-24 md:px-12">
           <Reveal className="grid gap-6 lg:grid-cols-2">
             <div>
-              <motion.p variants={fadeUp} className="font-mono text-sm text-ice">/ experience</motion.p>
-              <motion.h2 variants={fadeUp} className="font-display mt-3 text-4xl font-bold md:text-5xl">Where I've levelled up.</motion.h2>
-              <div className="mt-8 space-y-5 border-l border-white/15 pl-6">
+              <motion.p variants={fadeUp} className="font-mono text-xs text-ice sm:text-sm">/ experience</motion.p>
+              <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-5xl">Where I've levelled up.</motion.h2>
+              <div className="mt-7 space-y-5 border-l border-white/15 pl-5 sm:mt-8 sm:pl-6">
                 {experience.map((e) => (
-                  <motion.div key={e.role} variants={fadeUp} className="glass relative rounded-2xl p-6">
-                    <span className="absolute top-8 -left-[31px] h-3 w-3 rounded-full bg-acid shadow-[0_0_14px_var(--color-acid)]" />
+                  <motion.div key={e.role} variants={fadeUp} className="glass relative rounded-2xl p-5 sm:p-6">
+                    <span className="absolute top-7 -left-[27px] h-3 w-3 rounded-full bg-acid shadow-[0_0_14px_var(--color-acid)] sm:top-8 sm:-left-[31px]" />
                     <div className="font-mono text-xs text-acid">{e.date}</div>
-                    <h3 className="font-display mt-1 text-xl font-bold">{e.role}</h3>
+                    <h3 className="font-display mt-1 text-lg font-bold sm:text-xl">{e.role}</h3>
                     <div className="text-sm text-ice">{e.org}</div>
-                    <p className="mt-2 text-sm text-bone/70">{e.desc}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-bone/70">{e.desc}</p>
                   </motion.div>
                 ))}
               </div>
@@ -494,11 +500,11 @@ export default function App() {
               href={thesis.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative flex min-h-[26rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 p-8"
+              className="group relative flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/10 p-6 sm:min-h-[26rem] sm:p-8"
               style={{ backgroundImage: `linear-gradient(to top, rgba(7,8,10,.97) 35%, rgba(7,8,10,.55)), url(${thesis.cover})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
             >
               <span className="mb-3 flex items-center gap-2 font-mono text-xs text-acid"><BookOpen size={14} /> Published Thesis</span>
-              <h3 className="font-display text-xl leading-snug font-bold">“{thesis.title}”</h3>
+              <h3 className="font-display text-lg leading-snug font-bold sm:text-xl">“{thesis.title}”</h3>
               <p className="mt-3 font-mono text-xs text-ice">{thesis.journal}</p>
               <p className="mt-2 text-sm text-bone/70">{thesis.summary}</p>
               <span className="mt-5 inline-flex items-center gap-2 font-mono text-sm group-hover:text-acid">Read Published Paper <ArrowUpRight size={16} /></span>
@@ -507,17 +513,17 @@ export default function App() {
         </section>
 
         {/* SKILLS */}
-        <section id="skills" className="flex min-h-[80vh] items-center px-6 py-24 md:px-12">
+        <section id="skills" className="flex min-h-[70svh] items-center px-4 py-16 sm:px-6 sm:py-24 md:px-12">
           <Reveal className="max-w-3xl">
-            <motion.p variants={fadeUp} className="font-mono text-sm text-ice">/ tech stack</motion.p>
-            <motion.h2 variants={fadeUp} className="font-display mt-3 text-4xl font-bold md:text-6xl">Stack I bend to my will.</motion.h2>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <motion.p variants={fadeUp} className="font-mono text-xs text-ice sm:text-sm">/ tech stack</motion.p>
+            <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-6xl">Stack I bend to my will.</motion.h2>
+            <div className="mt-8 flex flex-wrap gap-2.5 sm:mt-10 sm:gap-3">
               {skills.map((s) => (
                 <motion.span
                   key={s}
                   variants={fadeUp}
                   whileHover={{ scale: 1.1, rotate: -2 }}
-                  className="glass cursor-default rounded-full px-5 py-3 font-mono text-sm hover:border-ice hover:text-ice"
+                  className="glass cursor-default rounded-full px-3.5 py-2 font-mono text-xs hover:border-ice hover:text-ice sm:px-5 sm:py-3 sm:text-sm"
                 >
                   {s}
                 </motion.span>
@@ -527,17 +533,17 @@ export default function App() {
         </section>
 
         {/* WORK */}
-        <section id="work" className="px-6 py-24 md:px-12">
+        <section id="work" className="px-4 py-16 sm:px-6 sm:py-24 md:px-12">
           <Reveal>
-            <motion.p variants={fadeUp} className="font-mono text-sm text-[#ff6b9d]">/ engineered systems &amp; creative labs</motion.p>
-            <motion.h2 variants={fadeUp} className="font-display mt-3 text-4xl font-bold md:text-6xl">Selected projects.</motion.h2>
-            <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-2 font-mono text-xs">
+            <motion.p variants={fadeUp} className="font-mono text-xs text-[#ff6b9d] sm:text-sm">/ engineered systems &amp; creative labs</motion.p>
+            <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-6xl">Selected projects.</motion.h2>
+            <motion.div variants={fadeUp} className="mt-6 flex flex-wrap gap-2 font-mono text-xs sm:mt-8">
               {categories.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => setFilter(c.id)}
                   className={cn(
-                    'rounded-full border px-4 py-2 transition-colors',
+                    'min-h-[38px] cursor-pointer rounded-full border px-3.5 py-2 transition-colors sm:px-4',
                     filter === c.id ? 'border-acid bg-acid text-black' : 'border-white/20 hover:border-acid hover:text-acid',
                   )}
                 >
@@ -546,7 +552,7 @@ export default function App() {
               ))}
             </motion.div>
           </Reveal>
-          <motion.div layout className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <motion.div layout className="mt-7 grid gap-5 sm:mt-8 sm:gap-6 md:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {shown.map((p) => <ProjectCard key={p.id} p={p} />)}
             </AnimatePresence>
@@ -554,27 +560,27 @@ export default function App() {
         </section>
 
         {/* CONTACT */}
-        <section id="contact" className="flex min-h-screen flex-col justify-center px-6 py-24 md:px-12">
-          <Reveal className="grid items-center gap-12 lg:grid-cols-2">
+        <section id="contact" className="flex min-h-[100svh] flex-col justify-center px-4 pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-24 md:px-12">
+          <Reveal className="grid items-center gap-10 sm:gap-12 lg:grid-cols-2">
             <div className="@container min-w-0">
-              <motion.p variants={fadeUp} className="font-mono text-sm text-acid">/ contact</motion.p>
+              <motion.p variants={fadeUp} className="font-mono text-xs text-acid sm:text-sm">/ contact</motion.p>
               <motion.h2 variants={fadeUp} className="font-display mt-3 text-[clamp(1.5rem,8.5cqw,4.5rem)] leading-[1.05] font-extrabold whitespace-nowrap uppercase">
                 Let's create<br /><span className="outline-text">something</span><br />together.
               </motion.h2>
-              <motion.p variants={fadeUp} className="mt-6 max-w-md text-bone/70">
+              <motion.p variants={fadeUp} className="mt-5 max-w-md text-sm text-bone/70 sm:mt-6 sm:text-base">
                 I'm always open to discussing new engineering projects, mobile systems, or collaboration ideas.
               </motion.p>
-              <motion.a variants={fadeUp} href={`mailto:${profile.email}`} className="mt-6 inline-flex items-center gap-3 font-mono text-sm hover:text-acid">
-                <Mail size={18} /> {profile.email}
+              <motion.a variants={fadeUp} href={`mailto:${profile.email}`} className="mt-5 inline-flex items-center gap-3 font-mono text-xs break-all hover:text-acid sm:mt-6 sm:text-sm">
+                <Mail size={18} className="shrink-0" /> {profile.email}
               </motion.a>
-              <motion.div variants={fadeUp} className="mt-3 flex items-center gap-3 font-mono text-sm text-bone/70">
-                <MapPin size={18} /> {profile.location}
+              <motion.div variants={fadeUp} className="mt-3 flex items-center gap-3 font-mono text-xs text-bone/70 sm:text-sm">
+                <MapPin size={18} className="shrink-0" /> {profile.location}
               </motion.div>
             </div>
-            <motion.form variants={fadeUp} onSubmit={onSubmit} className="glass relative z-10 min-w-0 space-y-4 rounded-2xl p-6">
+            <motion.form variants={fadeUp} onSubmit={onSubmit} className="glass relative z-10 min-w-0 space-y-4 rounded-2xl p-5 sm:p-6">
               <div className="flex items-center gap-2 pb-2 font-mono text-xs text-bone/50">
-                <span className="h-3 w-3 rounded-full bg-red-500" /><span className="h-3 w-3 rounded-full bg-yellow-400" /><span className="h-3 w-3 rounded-full bg-green-500" />
-                <span className="ml-2">jordy@malang:~$ mailer.sh</span>
+                <span className="h-3 w-3 shrink-0 rounded-full bg-red-500" /><span className="h-3 w-3 shrink-0 rounded-full bg-yellow-400" /><span className="h-3 w-3 shrink-0 rounded-full bg-green-500" />
+                <span className="ml-2 truncate">jordy@malang:~$ mailer.sh</span>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <input name="name" required disabled={formStatus === 'submitting'} placeholder="Your Name" aria-label="Name" className={input} />
@@ -585,7 +591,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={formStatus === 'submitting'}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-acid px-6 py-3 font-mono text-sm font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-acid px-6 py-3 font-mono text-sm font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 sm:w-auto"
               >
                 {formStatus === 'submitting' ? (
                   <>
@@ -607,7 +613,7 @@ export default function App() {
               )}
             </motion.form>
           </Reveal>
-          <footer className="mt-24 font-mono text-xs text-bone/40">© {new Date().getFullYear()} {profile.name}. All Rights Reserved.</footer>
+          <footer className="mt-16 font-mono text-xs text-bone/40 sm:mt-24">© {new Date().getFullYear()} {profile.name}. All Rights Reserved.</footer>
         </section>
       </main>
 
@@ -623,7 +629,7 @@ export default function App() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={() => setResumeOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 md:p-8"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] sm:p-6 md:p-8"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -631,10 +637,10 @@ export default function App() {
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="glass flex h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/15 bg-panel shadow-2xl"
+              className="glass flex h-[90dvh] max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-panel shadow-2xl sm:rounded-3xl"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3.5 md:px-6 md:py-4">
-                <div className="flex min-w-0 items-center gap-2.5 font-mono text-xs md:text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 px-4 py-3 sm:gap-3 sm:py-3.5 md:px-6 md:py-4">
+                <div className="flex min-w-0 items-center gap-2 font-mono text-xs md:text-sm">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-acid" />
                   <span className="truncate text-bone">{activeResume.fileName}</span>
                 </div>
@@ -642,7 +648,7 @@ export default function App() {
                   <a
                     href={activeResume.url}
                     download={activeResume.fileName}
-                    className="flex items-center gap-1.5 rounded-full bg-acid px-3.5 py-1.5 font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid"
+                    className="flex min-h-[34px] items-center gap-1.5 rounded-full bg-acid px-3 py-1.5 font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid sm:px-3.5"
                   >
                     <Download size={14} /> Download
                   </a>
@@ -651,7 +657,7 @@ export default function App() {
                     aria-label={`Switch resume language (currently ${activeResume.label})`}
                     title="Switch between English and Bahasa"
                     onClick={() => setResumeLang((l) => (l === 'en' ? 'id' : 'en'))}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-ice/40 bg-ice/10 px-3.5 py-1.5 font-medium text-ice transition-colors hover:border-ice hover:bg-ice hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice"
+                    className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-ice/40 bg-ice/10 px-3 py-1.5 font-medium text-ice transition-colors hover:border-ice hover:bg-ice hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ice sm:px-3.5"
                   >
                     <Languages size={14} /> {activeResume.label}
                   </button>
@@ -659,19 +665,30 @@ export default function App() {
                     type="button"
                     aria-label="Close resume popup"
                     onClick={() => setResumeOpen(false)}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3.5 py-1.5 text-bone transition-colors hover:border-acid hover:text-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid"
+                    className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-bone transition-colors hover:border-acid hover:text-acid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid sm:px-3.5"
                   >
                     <X size={14} /> Close
                   </button>
                 </div>
               </div>
-              <div className="relative flex-1 bg-[#14171d]">
+              <div className="relative flex-1 overflow-auto bg-[#14171d] [-webkit-overflow-scrolling:touch]">
                 <iframe
                   key={resumeLang}
                   src={`${activeResume.url}#view=FitH`}
                   title={`${profile.name} Resume (${activeResume.label})`}
                   className="h-full w-full border-0"
                 />
+              </div>
+              <div className="flex items-center justify-between gap-3 border-t border-white/10 bg-ink/80 px-4 py-2.5 font-mono text-[11px] text-bone/70 md:hidden">
+                <span>Preview clipped on mobile?</span>
+                <a
+                  href={activeResume.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 px-3 py-1.5 text-bone hover:border-acid hover:text-acid"
+                >
+                  <ExternalLink size={12} /> Open PDF
+                </a>
               </div>
             </motion.div>
           </motion.div>
