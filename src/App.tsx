@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useInView, type Variants } from 'framer-motion'
-import { ArrowUpRight, BookOpen, Download, ExternalLink, Mail, MapPin, Code2, GraduationCap, Menu, X, Smartphone, Globe, FlaskConical, Layers, Wrench, Play, Bot } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Download, ExternalLink, Mail, MapPin, Code2, GraduationCap, Menu, X, Smartphone, Globe, FlaskConical, Layers, Wrench, Play, Bot, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import Scene from './components/Scene'
 import { cn } from './lib/cn'
+import { submitContactMessage } from './lib/supabase'
 import {
   profile, skills, stats, projects, experience, education, thesis, categories, type Category,
 } from './data/portfolio'
@@ -223,14 +224,48 @@ export default function App() {
     }
   }, [])
 
-  const [sent, setSent] = useState(false)
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [formFeedback, setFormFeedback] = useState('')
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const body = `${f.get('message')}\n\n— ${f.get('name')} (${f.get('email')})`
-    const url = `https://mail.google.com/mail/?view=cm&to=${profile.email}&su=${encodeURIComponent(String(f.get('subject')))}&body=${encodeURIComponent(body)}`
-    window.open(url, '_blank', 'noopener')
-    setSent(true)
+    if (formStatus === 'submitting') return
+
+    const form = e.currentTarget
+    const f = new FormData(form)
+    const name = String(f.get('name') ?? '').trim()
+    const email = String(f.get('email') ?? '').trim()
+    const subject = String(f.get('subject') ?? '').trim()
+    const rawMessage = String(f.get('message') ?? '').trim()
+
+    if (name.length < 2) {
+      setFormStatus('error')
+      setFormFeedback('Please enter your name (at least 2 characters).')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormStatus('error')
+      setFormFeedback('Please enter a valid email address.')
+      return
+    }
+    if (rawMessage.length < 5) {
+      setFormStatus('error')
+      setFormFeedback('Please write a message (at least 5 characters).')
+      return
+    }
+
+    const message = subject ? `[${subject}]\n\n${rawMessage}` : rawMessage
+    setFormStatus('submitting')
+    setFormFeedback('')
+
+    try {
+      await submitContactMessage({ name, email, message })
+      form.reset()
+      setFormStatus('success')
+      setFormFeedback('Message transmitted successfully! I will get back to you soon.')
+    } catch (err) {
+      setFormStatus('error')
+      setFormFeedback(err instanceof Error ? err.message : 'Failed to send message. Please try again.')
+    }
   }
   const input = 'w-full rounded-lg border border-white/10 bg-black/30 px-4 py-3 font-mono text-sm outline-none transition-colors focus:border-acid'
 
@@ -540,15 +575,34 @@ export default function App() {
                 <span className="ml-2">jordy@malang:~$ mailer.sh</span>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <input name="name" required placeholder="Your Name" aria-label="Name" className={input} />
-                <input name="email" type="email" required placeholder="you@example.com" aria-label="Email" className={input} />
+                <input name="name" required disabled={formStatus === 'submitting'} placeholder="Your Name" aria-label="Name" className={input} />
+                <input name="email" type="email" required disabled={formStatus === 'submitting'} placeholder="you@example.com" aria-label="Email" className={input} />
               </div>
-              <input name="subject" required placeholder="Project Inquiry" aria-label="Subject" className={input} />
-              <textarea name="message" required rows={5} placeholder="Write your message here..." aria-label="Message" className={input} />
-              <button type="submit" className="rounded-full bg-acid px-6 py-3 font-mono text-sm font-medium text-black transition-transform hover:scale-105">
-                Execute Transmission
+              <input name="subject" disabled={formStatus === 'submitting'} placeholder="Subject (optional)" aria-label="Subject" className={input} />
+              <textarea name="message" required disabled={formStatus === 'submitting'} rows={5} placeholder="Write your message here..." aria-label="Message" className={input} />
+              <button
+                type="submit"
+                disabled={formStatus === 'submitting'}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-acid px-6 py-3 font-mono text-sm font-medium text-black transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acid disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100"
+              >
+                {formStatus === 'submitting' ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" /> Transmitting...
+                  </>
+                ) : (
+                  'Execute Transmission'
+                )}
               </button>
-              {sent && <p className="font-mono text-xs text-ice">Opening Gmail in a new tab — hit send there to deliver your message.</p>}
+              {formStatus === 'success' && (
+                <p role="status" aria-live="polite" className="flex items-center gap-2 font-mono text-xs text-ice">
+                  <CheckCircle2 size={15} className="shrink-0 text-acid" /> {formFeedback}
+                </p>
+              )}
+              {formStatus === 'error' && (
+                <p role="alert" className="flex items-center gap-2 font-mono text-xs text-[#ff6b9d]">
+                  <AlertCircle size={15} className="shrink-0" /> {formFeedback}
+                </p>
+              )}
             </motion.form>
           </Reveal>
           <footer className="mt-24 font-mono text-xs text-bone/40">© {new Date().getFullYear()} {profile.name}. All Rights Reserved.</footer>
