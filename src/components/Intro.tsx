@@ -32,7 +32,7 @@ const mobileLetters: Variants = {
 
 const ease = [0.76, 0, 0.24, 1] as const
 
-export default function Intro({ onDone }: { onDone: () => void }) {
+export default function Intro({ onDone, theme = 'dark' }: { onDone: () => void; theme?: 'dark' | 'light' }) {
   const [leaving, setLeaving] = useState(false)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false,
@@ -76,7 +76,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
       tabIndex={0}
       aria-label="Enter portfolio"
       onClick={go}
-      className={`fixed inset-0 z-50 flex h-dvh w-full cursor-pointer flex-col items-center justify-center overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-white select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
+      className={`fixed inset-0 z-50 flex h-dvh w-full cursor-pointer flex-col items-center justify-center overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-bone select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
     >
       {/* two curtains: vertical split (left/right) on mobile, horizontal split (top/bottom) on desktop */}
       <motion.div
@@ -84,8 +84,8 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         style={{ backfaceVisibility: 'hidden' }}
         className={
           isMobile
-            ? 'absolute inset-y-0 left-0 w-1/2 bg-[#07080a] will-change-transform'
-            : 'absolute inset-x-0 top-0 h-1/2 bg-[#07080a] will-change-transform'
+            ? 'absolute inset-y-0 left-0 w-1/2 bg-ink will-change-transform'
+            : 'absolute inset-x-0 top-0 h-1/2 bg-ink will-change-transform'
         }
         animate={isMobile ? { x: leaving ? '-102%' : '0%' } : { y: leaving ? '-102%' : '0%' }}
         transition={{ duration: isMobile ? 0.78 : 0.9, delay: leaving ? 0.38 : 0, ease }}
@@ -97,8 +97,8 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         style={{ backfaceVisibility: 'hidden' }}
         className={
           isMobile
-            ? 'absolute inset-y-0 right-0 w-1/2 bg-[#07080a] will-change-transform'
-            : 'absolute inset-x-0 bottom-0 h-1/2 bg-[#07080a] will-change-transform'
+            ? 'absolute inset-y-0 right-0 w-1/2 bg-ink will-change-transform'
+            : 'absolute inset-x-0 bottom-0 h-1/2 bg-ink will-change-transform'
         }
         animate={isMobile ? { x: leaving ? '102%' : '0%' } : { y: leaving ? '102%' : '0%' }}
         transition={{ duration: isMobile ? 0.78 : 0.9, delay: leaving ? 0.38 : 0, ease }}
@@ -110,7 +110,13 @@ export default function Intro({ onDone }: { onDone: () => void }) {
       <motion.div
         aria-hidden
         className="pointer-events-none absolute h-80 w-80 rounded-full will-change-transform md:h-[40rem] md:w-[40rem]"
-        style={{ background: 'radial-gradient(circle, rgba(198,255,61,.16), transparent 65%)', backfaceVisibility: 'hidden' }}
+        style={{
+          background:
+            theme === 'light'
+              ? 'radial-gradient(circle, rgba(77,124,15,.16), transparent 65%)'
+              : 'radial-gradient(circle, rgba(198,255,61,.16), transparent 65%)',
+          backfaceVisibility: 'hidden',
+        }}
         animate={leaving ? { scale: 1.4, opacity: 0 } : { scale: [1, 1.15, 1], opacity: [0.5, 1, 0.5] }}
         transition={leaving ? { duration: 0.55 } : { duration: 5, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -141,7 +147,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
         </motion.h1>
       </div>
       <motion.p
-        className="relative mt-4 font-mono text-xs text-white/60 md:mt-10 md:text-sm"
+        className="relative mt-4 font-mono text-xs text-bone/60 md:mt-10 md:text-sm"
         initial={{ opacity: 0 }}
         animate={leaving ? { opacity: 0 } : { opacity: [0, 1, 0.3, 1] }}
         transition={leaving ? { duration: 0.2 } : { delay: 1.4, duration: 2, repeat: Infinity, repeatDelay: 0.5 }}

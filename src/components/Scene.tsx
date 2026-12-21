@@ -3,9 +3,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { AdaptiveDpr, Float, MeshDistortMaterial } from '@react-three/drei'
 import * as THREE from 'three'
 
-type Props = { scroll: React.MutableRefObject<number> }
+type Theme = 'dark' | 'light'
+type Props = { scroll: React.MutableRefObject<number>; theme: Theme }
 
-function Particles({ count = 420 }: { count?: number }) {
+function Particles({ count = 420, isLight }: { count?: number; isLight: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const data = useRef(
@@ -37,12 +38,12 @@ function Particles({ count = 420 }: { count?: number }) {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
       <octahedronGeometry args={[1, 0]} />
-      <meshBasicMaterial color="#c6ff3d" transparent opacity={0.7} />
+      <meshBasicMaterial color={isLight ? '#4d7c0f' : '#c6ff3d'} transparent opacity={isLight ? 0.55 : 0.7} />
     </instancedMesh>
   )
 }
 
-function Hero() {
+function Hero({ isLight }: { isLight: boolean }) {
   const core = useRef<THREE.Mesh>(null!)
   const shell = useRef<THREE.Mesh>(null!)
   const { size } = useThree()
@@ -61,17 +62,25 @@ function Hero() {
     <group position={compact ? [0.4, 0.3, -1.6] : [2.2, 0, 0]} scale={compact ? 0.78 : 1}>
       <mesh ref={core}>
         <icosahedronGeometry args={[1.6, 10]} />
-        <MeshDistortMaterial color="#12161f" emissive="#070a0e" metalness={0.85} roughness={0.2} distort={0.35} speed={1.8} />
+        <MeshDistortMaterial
+          color={isLight ? '#dde3ec' : '#12161f'}
+          emissive={isLight ? '#1e293b' : '#070a0e'}
+          emissiveIntensity={isLight ? 0.08 : 1}
+          metalness={isLight ? 0.5 : 0.85}
+          roughness={isLight ? 0.22 : 0.2}
+          distort={0.35}
+          speed={1.8}
+        />
       </mesh>
       <mesh ref={shell}>
         <icosahedronGeometry args={[2.3, 1]} />
-        <meshBasicMaterial color="#c6ff3d" wireframe transparent opacity={0.35} />
+        <meshBasicMaterial color={isLight ? '#4d7c0f' : '#c6ff3d'} wireframe transparent opacity={isLight ? 0.45 : 0.35} />
       </mesh>
     </group>
   )
 }
 
-function Satellites() {
+function Satellites({ isLight }: { isLight: boolean }) {
   const { size } = useThree()
   const compact = size.width < 768
   const scale = compact ? 0.68 : 1
@@ -80,19 +89,19 @@ function Satellites() {
       <Float speed={2} rotationIntensity={1.5} floatIntensity={2}>
         <mesh position={compact ? [-1.5, -11, -2.5] : [-4, -11, -2]} scale={scale}>
           <torusKnotGeometry args={[1, 0.3, 80, 14]} />
-          <meshStandardMaterial color="#5ee7ff" metalness={0.75} roughness={0.25} />
+          <meshStandardMaterial color={isLight ? '#0284c7' : '#5ee7ff'} metalness={isLight ? 0.45 : 0.75} roughness={0.25} />
         </mesh>
       </Float>
       <Float speed={1.5} rotationIntensity={2} floatIntensity={2}>
         <mesh position={compact ? [1.6, -24, -3] : [4.5, -24, -3]} scale={scale}>
           <boxGeometry args={[2, 2, 2]} />
-          <meshStandardMaterial color="#ff6b9d" metalness={0.7} roughness={0.3} />
+          <meshStandardMaterial color={isLight ? '#e11d48' : '#ff6b9d'} metalness={isLight ? 0.4 : 0.7} roughness={0.3} />
         </mesh>
       </Float>
       <Float speed={2.5} rotationIntensity={1} floatIntensity={3}>
         <mesh position={compact ? [-1.5, -38, -2.5] : [-4, -38, -2]} scale={scale}>
           <torusGeometry args={[1.4, 0.45, 18, 40]} />
-          <meshStandardMaterial color="#c6ff3d" metalness={0.75} roughness={0.25} />
+          <meshStandardMaterial color={isLight ? '#65a30d' : '#c6ff3d'} metalness={isLight ? 0.45 : 0.75} roughness={0.25} />
         </mesh>
       </Float>
     </>
@@ -100,7 +109,7 @@ function Satellites() {
 }
 
 // Camera travels down the world as the page scrolls.
-function Rig({ scroll }: Props) {
+function Rig({ scroll }: { scroll: React.MutableRefObject<number> }) {
   useFrame(({ camera, pointer }, dt) => {
     const safeDt = Math.min(dt, 0.1)
     const targetY = -scroll.current * 42
@@ -111,7 +120,10 @@ function Rig({ scroll }: Props) {
   return null
 }
 
-export default function Scene({ scroll }: Props) {
+export default function Scene({ scroll, theme }: Props) {
+  const isLight = theme === 'light'
+  const bg = isLight ? '#f4f5f0' : '#07080a'
+
   return (
     <div className="pointer-events-none fixed inset-0 z-0 h-dvh w-full">
       <Canvas
@@ -121,16 +133,16 @@ export default function Scene({ scroll }: Props) {
         eventSource={document.documentElement}
         eventPrefix="client"
       >
-        <color attach="background" args={['#07080a']} />
+        <color attach="background" args={[bg]} />
         <AdaptiveDpr pixelated={false} />
-        <fog attach="fog" args={['#07080a', 10, 32]} />
-        <hemisphereLight args={['#5ee7ff', '#07080a', 1.2]} />
-        <directionalLight position={[5, 6, 5]} intensity={2.6} color="#ffffff" />
-        <directionalLight position={[-6, -4, -3]} intensity={1.1} color="#c6ff3d" />
-        <pointLight position={[-6, 0, 4]} intensity={35} color="#5ee7ff" />
-        <Hero />
-        <Satellites />
-        <Particles />
+        <fog attach="fog" args={[bg, 10, 32]} />
+        <hemisphereLight args={isLight ? ['#ffffff', '#cfd6c7', 1.8] : ['#5ee7ff', '#07080a', 1.2]} />
+        <directionalLight position={[5, 6, 5]} intensity={isLight ? 2.2 : 2.6} color="#ffffff" />
+        <directionalLight position={[-6, -4, -3]} intensity={isLight ? 1.0 : 1.1} color={isLight ? '#4d7c0f' : '#c6ff3d'} />
+        <pointLight position={[-6, 0, 4]} intensity={isLight ? 22 : 35} color={isLight ? '#0284c7' : '#5ee7ff'} />
+        <Hero isLight={isLight} />
+        <Satellites isLight={isLight} />
+        <Particles isLight={isLight} />
         <Rig scroll={scroll} />
       </Canvas>
     </div>
