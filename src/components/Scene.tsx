@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { AdaptiveDpr, Float, MeshDistortMaterial } from '@react-three/drei'
 import * as THREE from 'three'
@@ -6,18 +6,20 @@ import * as THREE from 'three'
 type Theme = 'dark' | 'light'
 type Props = { scroll: React.MutableRefObject<number>; theme: Theme }
 
-function Particles({ count = 420, isLight }: { count?: number; isLight: boolean }) {
+// Foreground accent stars with gentle float + twinkle across the full scroll height.
+function Particles({ count = 750, isLight }: { count?: number; isLight: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const dummy = useMemo(() => new THREE.Object3D(), [])
   const data = useRef(
     Array.from({ length: count }, () => ({
       pos: new THREE.Vector3(
-        (Math.random() - 0.5) * 40,
-        (Math.random() - 0.5) * 60,
-        (Math.random() - 0.5) * 30 - 5,
+        (Math.random() - 0.5) * 46,
+        Math.random() * 66 - 52, // spans from Hero (0) past Contact (-42)
+        Math.random() * 24 - 20,
       ),
-      s: Math.random() * 0.05 + 0.015,
-      speed: Math.random() * 0.4 + 0.1,
+      s: Math.random() * 0.055 + 0.016,
+      speed: Math.random() * 0.45 + 0.12,
+      twinkle: Math.random() * 2.2 + 0.8,
     })),
   )
 
@@ -27,8 +29,8 @@ function Particles({ count = 420, isLight }: { count?: number; isLight: boolean 
     const mesh = ref.current
     for (let i = 0; i < arr.length; i++) {
       const p = arr[i]
-      dummy.position.set(p.pos.x, p.pos.y + Math.sin(t * p.speed + i) * 0.4, p.pos.z)
-      dummy.scale.setScalar(p.s)
+      dummy.position.set(p.pos.x, p.pos.y + Math.sin(t * p.speed + i) * 0.35, p.pos.z)
+      dummy.scale.setScalar(p.s * (0.82 + Math.sin(t * p.twinkle + i) * 0.22))
       dummy.updateMatrix()
       mesh.setMatrixAt(i, dummy.matrix)
     }
@@ -38,7 +40,67 @@ function Particles({ count = 420, isLight }: { count?: number; isLight: boolean 
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
       <octahedronGeometry args={[1, 0]} />
-      <meshBasicMaterial color={isLight ? '#4d7c0f' : '#c6ff3d'} transparent opacity={isLight ? 0.55 : 0.7} />
+      <meshBasicMaterial color={isLight ? '#4d7c0f' : '#c6ff3d'} transparent opacity={isLight ? 0.62 : 0.78} />
+    </instancedMesh>
+  )
+}
+
+// Deeper multi-toned starfield: static instance matrices + GPU-cheap drift for 60-144fps.
+function Starfield({ count = 1100, isLight }: { count?: number; isLight: boolean }) {
+  const ref = useRef<THREE.InstancedMesh>(null!)
+  const stars = useMemo(
+    () =>
+      Array.from({ length: count }, () => ({
+        x: (Math.random() - 0.5) * 56,
+        y: Math.random() * 72 - 54,
+        z: Math.random() * 26 - 26,
+        s: Math.random() * 0.045 + 0.014,
+        rot: Math.random() * Math.PI,
+        tone: Math.floor(Math.random() * 4),
+      })),
+    [count],
+  )
+
+  useEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const dummy = new THREE.Object3D()
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i]
+      dummy.position.set(s.x, s.y, s.z)
+      dummy.rotation.set(s.rot, s.rot * 0.7, 0)
+      dummy.scale.setScalar(s.s)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+  }, [stars])
+
+  useEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const palette = isLight
+      ? ['#334155', '#0284c7', '#4d7c0f', '#be123c']
+      : ['#ecece4', '#5ee7ff', '#c6ff3d', '#ff6b9d']
+    const color = new THREE.Color()
+    for (let i = 0; i < stars.length; i++) {
+      color.set(palette[stars[i].tone])
+      mesh.setColorAt(i, color)
+    }
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [stars, isLight])
+
+  useFrame(({ clock }) => {
+    if (!ref.current) return
+    const t = clock.elapsedTime
+    ref.current.rotation.y = Math.sin(t * 0.04) * 0.06
+    ref.current.position.y = Math.sin(t * 0.12) * 0.25
+  })
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, count]} frustumCulled={false}>
+      <octahedronGeometry args={[1, 0]} />
+      <meshBasicMaterial transparent opacity={isLight ? 0.55 : 0.85} toneMapped={false} />
     </instancedMesh>
   )
 }
@@ -135,7 +197,7 @@ export default function Scene({ scroll, theme }: Props) {
       >
         <color attach="background" args={[bg]} />
         <AdaptiveDpr pixelated={false} />
-        <fog attach="fog" args={[bg, 10, 32]} />
+        <fog attach="fog" args={[bg, 12, 38]} />
         <hemisphereLight args={isLight ? ['#ffffff', '#cfd6c7', 1.8] : ['#5ee7ff', '#07080a', 1.2]} />
         <directionalLight position={[5, 6, 5]} intensity={isLight ? 2.2 : 2.6} color="#ffffff" />
         <directionalLight position={[-6, -4, -3]} intensity={isLight ? 1.0 : 1.1} color={isLight ? '#4d7c0f' : '#c6ff3d'} />
@@ -143,6 +205,7 @@ export default function Scene({ scroll, theme }: Props) {
         <Hero isLight={isLight} />
         <Satellites isLight={isLight} />
         <Particles isLight={isLight} />
+        <Starfield isLight={isLight} />
         <Rig scroll={scroll} />
       </Canvas>
     </div>
