@@ -60,7 +60,7 @@ function Root() {
 
   return (
     <>
-      <App theme={theme} onToggleTheme={toggleTheme} />
+      <App theme={theme} onToggleTheme={toggleTheme} introActive={!introDone} />
       {!introDone && <Intro onDone={done} theme={theme} />}
     </>
   )

@@ -55,17 +55,35 @@ export default function Intro({ onDone, theme = 'dark' }: { onDone: () => void; 
   }, [])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (!e.repeat) go() }
+    const onKey = (e: KeyboardEvent) => {
+      if ([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault()
+      }
+      if (!e.repeat) go()
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [go])
 
-  // Lock page scroll while the intro gate is active, restore on unmount.
+  // Completely lock page scrolling (wheel, touch, html & body overflow) while the intro gate is active.
   useEffect(() => {
-    const prev = document.body.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
+    const prevHtmlOverflow = document.documentElement.style.overflow
     document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+
+    const blockScroll = (e: Event) => {
+      e.preventDefault()
+    }
+    window.addEventListener('wheel', blockScroll, { passive: false })
+    window.addEventListener('touchmove', blockScroll, { passive: false })
+
     return () => {
-      document.body.style.overflow = prev
+      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtmlOverflow
+      window.removeEventListener('wheel', blockScroll)
+      window.removeEventListener('touchmove', blockScroll)
       window.clearTimeout(timer.current)
     }
   }, [])
@@ -76,7 +94,7 @@ export default function Intro({ onDone, theme = 'dark' }: { onDone: () => void; 
       tabIndex={0}
       aria-label="Enter portfolio"
       onClick={go}
-      className={`fixed inset-0 z-50 flex h-dvh w-full cursor-pointer flex-col items-center justify-center overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-bone select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
+      className={`fixed inset-0 z-50 flex h-dvh w-full cursor-pointer touch-none overscroll-none flex-col items-center justify-center overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-bone select-none [-webkit-tap-highlight-color:transparent] ${leaving ? 'pointer-events-none' : ''}`}
     >
       {/* two curtains: vertical split (left/right) on mobile, horizontal split (top/bottom) on desktop */}
       <motion.div

@@ -129,7 +129,15 @@ function ProjectCard({ p }: { p: Project }) {
   )
 }
 
-export default function App({ theme, onToggleTheme }: { theme: 'dark' | 'light'; onToggleTheme: () => void }) {
+export default function App({
+  theme,
+  onToggleTheme,
+  introActive = false,
+}: {
+  theme: 'dark' | 'light'
+  onToggleTheme: () => void
+  introActive?: boolean
+}) {
   const scroll = useRef(0)
   const role = useTypewriter(profile.typewriter)
   const [filter, setFilter] = useState<'all' | Category>('all')
@@ -139,6 +147,8 @@ export default function App({ theme, onToggleTheme }: { theme: 'dark' | 'light';
   const activeResume = profile.resumes[resumeLang]
   const resumeRef = useRef(false)
   resumeRef.current = resumeOpen
+  const introRef = useRef(introActive)
+  introRef.current = introActive
   const navItems = ['about', 'education', 'experience', 'skills', 'work', 'contact']
   const shown = projects.filter((p) => filter === 'all' || p.category === filter)
 
@@ -163,6 +173,11 @@ export default function App({ theme, onToggleTheme }: { theme: 'dark' | 'light';
       scroll.current = max > 0 ? window.scrollY / max : 0
     }
     const onScroll = () => {
+      if (introRef.current) {
+        if (window.scrollY !== 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+        scroll.current = 0
+        return
+      }
       scroll.current = max > 0 ? window.scrollY / max : 0
     }
     updateMax()
@@ -194,6 +209,16 @@ export default function App({ theme, onToggleTheme }: { theme: 'dark' | 'light';
     }
 
     const onWheel = (e: WheelEvent) => {
+      if (introRef.current) {
+        e.preventDefault()
+        if (active) {
+          window.cancelAnimationFrame(rafId)
+          active = false
+        }
+        targetY = 0
+        currentY = 0
+        return
+      }
       if (reducedMotion || e.ctrlKey || resumeRef.current) return
       // Pixel-mode wheels with small fractional/frequent deltas are precision trackpads -> keep native inertia
       const isTrackpad = e.deltaMode === 0 && Math.abs(e.deltaY) < 50 && !Number.isInteger(e.deltaY)
