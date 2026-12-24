@@ -125,11 +125,11 @@ function Hero({ isLight }: { isLight: boolean }) {
       <mesh ref={core}>
         <icosahedronGeometry args={[1.6, 10]} />
         <MeshDistortMaterial
-          color={isLight ? '#dde3ec' : '#12161f'}
-          emissive={isLight ? '#1e293b' : '#070a0e'}
-          emissiveIntensity={isLight ? 0.08 : 1}
-          metalness={isLight ? 0.5 : 0.85}
-          roughness={isLight ? 0.22 : 0.2}
+          color={isLight ? '#12161f' : '#dde3ec'}
+          emissive={isLight ? '#070a0e' : '#2a3444'}
+          emissiveIntensity={isLight ? 0.2 : 0.15}
+          metalness={isLight ? 0.6 : 0.45}
+          roughness={0.22}
           distort={0.35}
           speed={1.8}
         />
