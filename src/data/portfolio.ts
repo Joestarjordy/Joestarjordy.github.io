@@ -156,7 +156,7 @@ export const projects: {
     id: '10', title: 'Wordbound: Pixel RPG', cat: 'Pixel RPG Game', category: 'web', color: '#ffd166',
     desc: 'A web-based pixel-art auto-runner RPG integrated with Wordle vocabulary combat mechanics, featuring stage progression, turn-based battles, sound engine, and player codex.',
     tags: ['React', 'TypeScript', 'Pixel Art', 'Web Audio'], github: gh('Wordbound'),
-    live: 'https://wordbound-hazel.vercel.app',
+    live: 'https://wordbound-pixel.vercel.app',
     liveLabel: 'Play',
   },
 ]

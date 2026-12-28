@@ -322,7 +322,7 @@ export default function App({
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <a
-            href="https://wordbound-hazel.vercel.app"
+            href="https://wordbound-pixel.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
             className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-acid/40 bg-acid/15 px-3 py-1.5 font-mono text-xs font-semibold text-acid transition-all hover:scale-105 hover:border-acid hover:bg-acid hover:text-acid-fg"
