@@ -570,7 +570,7 @@ export default function App({
         <section id="work" className="px-4 py-16 sm:px-6 sm:py-24 md:px-12">
           <Reveal>
             <motion.p variants={fadeUp} className="font-mono text-xs text-[#e11d48] sm:text-sm">/ engineered systems &amp; creative labs</motion.p>
-            <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-6xl">Selected projects.</motion.h2>
+            <motion.h2 variants={fadeUp} className="font-display mt-3 text-3xl font-bold sm:text-4xl md:text-6xl">Personal projects.</motion.h2>
             <motion.div variants={fadeUp} className="mt-6 flex flex-wrap gap-2 font-mono text-xs sm:mt-8">
               {categories.map((c) => (
                 <button
