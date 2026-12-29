@@ -159,4 +159,9 @@ export const projects: {
     live: 'https://wordbound-pixel.vercel.app',
     liveLabel: 'Play',
   },
+  {
+    id: '11', title: 'Feeding Frenzy 3: Ocean Odyssey', cat: 'Arcade Web Game', category: 'web', color: '#38bdf8',
+    desc: 'An arcade underwater action web game built with Vite, React, TypeScript, HTML5 Canvas, and Web Audio, featuring ocean progression and fluid UI animations.',
+    tags: ['React', 'TypeScript', 'HTML5 Canvas', 'Web Audio'], github: gh('Feeding-Frenzy-3'),
+  },
 ]
